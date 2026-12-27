@@ -1,0 +1,41 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #faf9f6;
+  --text: #1a1a2e;
+  --card: #ffffff;
+  --border: #e5e3de;
+}
+
+.dark {
+  --bg: #121218;
+  --text: #e8e6e3;
+  --card: #1e1e2a;
+  --border: #2e2e3e;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  transition: background-color 0.3s, color 0.3s;
+}
+
+.reader-content {
+  line-height: 1.9;
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.reader-content p {
+  margin-bottom: 1.2em;
+}
+
+.book-card {
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.book-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
+}
