@@ -59,7 +59,7 @@ async function fetchWithCache<T>(url: string, revalidate: number): Promise<T> {
 }
 
 function buildCoverUrl(id: number, formats: Record<string, string>): string | null {
-  if (formats["image/jpeg"]) return formats["image/jpeg"];
+  if (formats["image/jpeg"]) return formats["image/jpeg"].replace(".cover.medium.", ".cover.small.");
   return `${COVER_BASE}/${id}/pg${id}.cover.small.jpg`;
 }
 

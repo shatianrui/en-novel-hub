@@ -3,7 +3,7 @@ import type { Book } from "@/lib/gutenberg";
 
 export default function BookCard({ book }: { book: Book }) {
   return (
-    <Link href={`/book/${book.id}`} className="book-card block rounded-xl overflow-hidden border" style={{ backgroundColor: "var(--card)", borderColor: "var(--border)" }}>
+    <Link href={`/book?id=${book.id}`} className="book-card block rounded-xl overflow-hidden border" style={{ backgroundColor: "var(--card)", borderColor: "var(--border)" }}>
       <div className="aspect-[2/3] relative overflow-hidden" style={{ backgroundColor: "var(--border)" }}>
         {book.cover_url ? (
           <img

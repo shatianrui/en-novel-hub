@@ -58,7 +58,7 @@ export default function BookDetailClient({ bookId }: { bookId: number }) {
         <div className="md:w-64 flex-shrink-0">
           <div className="rounded-xl overflow-hidden border shadow-lg" style={{ borderColor: "var(--border)" }}>
             {book.cover_url ? (
-              <img src={book.cover_url} alt={book.title} className="w-full" />
+              <img src={book.cover_url} alt={book.title} className="w-full" loading="lazy" decoding="async" />
             ) : (
               <div className="aspect-[2/3] flex items-center justify-center text-6xl opacity-30">📖</div>
             )}
@@ -83,7 +83,7 @@ export default function BookDetailClient({ bookId }: { bookId: number }) {
 
           <div className="flex flex-wrap gap-3 mb-8">
             <Link
-              href={`/read/${book.id}/0`}
+              href={`/read?id=${book.id}&chapter=0`}
               className="px-6 py-3 rounded-lg bg-indigo-600 text-white font-medium hover:bg-indigo-700 transition-colors"
             >
               📖 Read Online

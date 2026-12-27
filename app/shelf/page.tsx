@@ -38,7 +38,7 @@ export default function ShelfPage() {
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
           {shelf.map((book) => (
             <div key={book.id} className="book-card rounded-xl overflow-hidden border relative group" style={{ backgroundColor: "var(--card)", borderColor: "var(--border)" }}>
-              <Link href={`/book/${book.id}`}>
+              <Link href={`/book?id=${book.id}`}>
                 <div className="aspect-[2/3] relative" style={{ backgroundColor: "var(--border)" }}>
                   {book.cover_url ? (
                     <img src={book.cover_url} alt={book.title} className="w-full h-full object-cover" loading="lazy" />

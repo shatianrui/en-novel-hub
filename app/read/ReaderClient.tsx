@@ -86,7 +86,7 @@ export default function ReaderClient({ bookId, chapterIdx }: { bookId: number; c
   return (
     <div className="max-w-3xl mx-auto px-4 py-6">
       <div className="flex items-center justify-between mb-6 flex-wrap gap-2">
-        <Link href={`/book/${bookId}`} className="text-sm opacity-60 hover:underline">
+        <Link href={`/book?id=${bookId}`} className="text-sm opacity-60 hover:underline">
           ← {book.title}
         </Link>
         <div className="flex items-center gap-2 text-sm">
@@ -114,16 +114,16 @@ export default function ReaderClient({ bookId, chapterIdx }: { bookId: number; c
 
       <div className="flex justify-between mt-12 pt-6 border-t" style={{ borderColor: "var(--border)" }}>
         {chapterIdx > 0 ? (
-          <Link href={`/read/${bookId}/${chapterIdx - 1}`} className="px-5 py-2.5 rounded-lg border hover:bg-gray-100 dark:hover:bg-gray-800" style={{ borderColor: "var(--border)" }}>
+          <Link href={`/read?id=${bookId}&chapter=${chapterIdx - 1}`} className="px-5 py-2.5 rounded-lg border hover:bg-gray-100 dark:hover:bg-gray-800" style={{ borderColor: "var(--border)" }}>
             ← Previous
           </Link>
         ) : <span />}
         {chapterIdx < chapters.length - 1 ? (
-          <Link href={`/read/${bookId}/${chapterIdx + 1}`} className="px-5 py-2.5 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700">
+          <Link href={`/read?id=${bookId}&chapter=${chapterIdx + 1}`} className="px-5 py-2.5 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700">
             Next →
           </Link>
         ) : (
-          <Link href={`/book/${bookId}`} className="px-5 py-2.5 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700">
+          <Link href={`/book?id=${bookId}`} className="px-5 py-2.5 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700">
             Finish ✓
           </Link>
         )}
