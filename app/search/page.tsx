@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { searchBooks, getBooksBySubject } from "@/lib/gutenberg";
 import type { Book } from "@/lib/gutenberg";
 import BookCard from "@/components/BookCard";
+import BookCardSkeleton from "@/components/BookCardSkeleton";
 
 function SearchContent() {
   const searchParams = useSearchParams();
@@ -39,9 +40,10 @@ function SearchContent() {
       <p className="opacity-60 mb-8">{loading ? "Searching..." : `${count.toLocaleString()} books found`}</p>
 
       {loading ? (
-        <div className="text-center py-20">
-          <div className="text-4xl mb-4 animate-pulse">🔍</div>
-          <p className="opacity-60">Searching...</p>
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+          {Array.from({ length: 12 }).map((_, i) => (
+            <BookCardSkeleton key={i} />
+          ))}
         </div>
       ) : results.length === 0 ? (
         <div className="text-center py-20 opacity-50">

@@ -1,30 +1,23 @@
-"use client";
-
-import { useState, useEffect } from "react";
 import Link from "next/link";
 import { getPopularBooks, CATEGORIES } from "@/lib/gutenberg";
-import type { Book } from "@/lib/gutenberg";
 import BookCard from "@/components/BookCard";
+import PopularBooksFallback from "@/components/PopularBooksFallback";
 
-export default function HomePage() {
-  const [featured, setFeatured] = useState<Book[]>([]);
-  const [trending, setTrending] = useState<Book[]>([]);
-  const [loading, setLoading] = useState(true);
+export const revalidate = 3600;
 
-  useEffect(() => {
-    async function load() {
-      try {
-        const popular = await getPopularBooks(1);
-        setFeatured(popular.results.slice(0, 6));
-        setTrending(popular.results.slice(6, 18));
-      } catch (e) {
-        console.error(e);
-      } finally {
-        setLoading(false);
-      }
-    }
-    load();
-  }, []);
+export default async function HomePage() {
+  let featured: Awaited<ReturnType<typeof getPopularBooks>>["results"] = [];
+  let trending: Awaited<ReturnType<typeof getPopularBooks>>["results"] = [];
+
+  try {
+    const popular = await getPopularBooks(1);
+    featured = popular.results.slice(0, 6);
+    trending = popular.results.slice(6, 18);
+  } catch (e) {
+    console.error("Failed to load popular books at build time:", e);
+  }
+
+  const hasServerData = featured.length > 0 || trending.length > 0;
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-8">
@@ -52,31 +45,31 @@ export default function HomePage() {
         </div>
       </section>
 
-      {loading ? (
-        <div className="text-center py-20">
-          <div className="text-4xl mb-4 animate-pulse">📚</div>
-          <p className="opacity-60">Loading books...</p>
-        </div>
-      ) : (
+      {hasServerData ? (
         <>
-          <section className="mb-12">
-            <h2 className="text-2xl font-serif font-bold mb-6">⭐ Featured</h2>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4">
-              {featured.map((book) => (
-                <BookCard key={book.id} book={book} />
-              ))}
-            </div>
-          </section>
-
-          <section>
-            <h2 className="text-2xl font-serif font-bold mb-6">🔥 Most Downloaded</h2>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4">
-              {trending.map((book) => (
-                <BookCard key={book.id} book={book} />
-              ))}
-            </div>
-          </section>
+          {featured.length > 0 && (
+            <section className="mb-12">
+              <h2 className="text-2xl font-serif font-bold mb-6">⭐ Featured</h2>
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4">
+                {featured.map((book) => (
+                  <BookCard key={book.id} book={book} />
+                ))}
+              </div>
+            </section>
+          )}
+          {trending.length > 0 && (
+            <section>
+              <h2 className="text-2xl font-serif font-bold mb-6">🔥 Most Downloaded</h2>
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4">
+                {trending.map((book) => (
+                  <BookCard key={book.id} book={book} />
+                ))}
+              </div>
+            </section>
+          )}
         </>
+      ) : (
+        <PopularBooksFallback />
       )}
     </div>
   );

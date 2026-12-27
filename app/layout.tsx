@@ -14,6 +14,12 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
+      <head>
+        <link rel="preconnect" href="https://gutendex.com" />
+        <link rel="preconnect" href="https://www.gutenberg.org" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://gutendex.com" />
+        <link rel="dns-prefetch" href="https://www.gutenberg.org" />
+      </head>
       <body className="font-sans antialiased min-h-screen flex flex-col">
         <Navbar />
         <main className="flex-1">{children}</main>

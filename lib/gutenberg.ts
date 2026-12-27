@@ -21,9 +21,46 @@ export interface SearchResult {
 const GUTENBERG_API = "https://gutendex.com/books";
 const COVER_BASE = "https://www.gutenberg.org/cache/epub";
 
+const memoryCache = new Map<string, { data: unknown; expiry: number }>();
+const CACHE_TTL = 5 * 60 * 1000;
+
+function getCached<T>(key: string): T | null {
+  const entry = memoryCache.get(key);
+  if (entry && entry.expiry > Date.now()) {
+    return entry.data as T;
+  }
+  if (entry) memoryCache.delete(key);
+  return null;
+}
+
+function setCache(key: string, data: unknown): void {
+  memoryCache.set(key, { data, expiry: Date.now() + CACHE_TTL });
+}
+
+async function fetchWithCache<T>(url: string, revalidate: number): Promise<T> {
+  const cacheKey = url;
+  const cached = getCached<T>(cacheKey);
+  if (cached) return cached;
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 10000);
+  try {
+    const res = await fetch(url, {
+      next: { revalidate },
+      signal: controller.signal,
+    });
+    if (!res.ok) throw new Error("Request failed");
+    const data = await res.json();
+    setCache(cacheKey, data);
+    return data as T;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 function buildCoverUrl(id: number, formats: Record<string, string>): string | null {
   if (formats["image/jpeg"]) return formats["image/jpeg"];
-  return `${COVER_BASE}/${id}/pg${id}.cover.medium.jpg`;
+  return `${COVER_BASE}/${id}/pg${id}.cover.small.jpg`;
 }
 
 function mapBook(raw: any): Book {
@@ -50,9 +87,7 @@ function mapBook(raw: any): Book {
 
 export async function searchBooks(query: string, page = 1): Promise<SearchResult> {
   const url = `${GUTENBERG_API}/?search=${encodeURIComponent(query)}&page=${page}&languages=en`;
-  const res = await fetch(url, { next: { revalidate: 3600 } });
-  if (!res.ok) throw new Error("Search failed");
-  const data = await res.json();
+  const data = await fetchWithCache<any>(url, 3600);
   return {
     count: data.count,
     next: data.next,
@@ -63,9 +98,7 @@ export async function searchBooks(query: string, page = 1): Promise<SearchResult
 
 export async function getPopularBooks(page = 1): Promise<SearchResult> {
   const url = `${GUTENBERG_API}/?languages=en&page=${page}&sort=downloads`;
-  const res = await fetch(url, { next: { revalidate: 3600 } });
-  if (!res.ok) throw new Error("Fetch failed");
-  const data = await res.json();
+  const data = await fetchWithCache<any>(url, 3600);
   return {
     count: data.count,
     next: data.next,
@@ -75,17 +108,13 @@ export async function getPopularBooks(page = 1): Promise<SearchResult> {
 }
 
 export async function getBookById(id: number): Promise<Book> {
-  const res = await fetch(`${GUTENBERG_API}/${id}/`, { next: { revalidate: 86400 } });
-  if (!res.ok) throw new Error("Book not found");
-  const data = await res.json();
+  const data = await fetchWithCache<any>(`${GUTENBERG_API}/${id}/`, 86400);
   return mapBook(data);
 }
 
 export async function getBooksBySubject(subject: string, page = 1): Promise<SearchResult> {
   const url = `${GUTENBERG_API}/?topic=${encodeURIComponent(subject)}&languages=en&page=${page}`;
-  const res = await fetch(url, { next: { revalidate: 3600 } });
-  if (!res.ok) throw new Error("Fetch failed");
-  const data = await res.json();
+  const data = await fetchWithCache<any>(url, 3600);
   return {
     count: data.count,
     next: data.next,

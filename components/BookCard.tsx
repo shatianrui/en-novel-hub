@@ -11,6 +11,8 @@ export default function BookCard({ book }: { book: Book }) {
             alt={book.title}
             className="w-full h-full object-cover"
             loading="lazy"
+            decoding="async"
+            fetchPriority="low"
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-4xl opacity-30">📖</div>
