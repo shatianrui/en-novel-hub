@@ -37,17 +37,25 @@ function setCache(key: string, data: unknown): void {
   memoryCache.set(key, { data, expiry: Date.now() + CACHE_TTL });
 }
 
+const BROWSER_HEADERS = {
+  "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+  "Accept": "application/json, text/plain, */*",
+  "Accept-Language": "en-US,en;q=0.9",
+  "Referer": "https://gutendex.com/",
+};
+
 async function fetchWithCache<T>(url: string, revalidate: number): Promise<T> {
   const cacheKey = url;
   const cached = getCached<T>(cacheKey);
   if (cached) return cached;
 
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 10000);
+  const timeout = setTimeout(() => controller.abort(), 15000);
   try {
     const res = await fetch(url, {
       next: { revalidate },
       signal: controller.signal,
+      headers: BROWSER_HEADERS,
     });
     if (!res.ok) throw new Error("Request failed");
     const data = await res.json();
@@ -151,9 +159,15 @@ export function getKindleUrl(book: Book): string | null {
 export async function fetchBookText(book: Book): Promise<string> {
   const url = getTextUrl(book);
   if (!url) throw new Error("No text format available");
-  const res = await fetch(url);
-  if (!res.ok) throw new Error("Failed to fetch text");
-  return res.text();
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 30000);
+  try {
+    const res = await fetch(url, { signal: controller.signal, headers: BROWSER_HEADERS });
+    if (!res.ok) throw new Error("Failed to fetch text");
+    return res.text();
+  } finally {
+    clearTimeout(timeout);
+  }
 }
 
 export function splitIntoChapters(text: string): { title: string; content: string }[] {
